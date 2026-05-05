@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int          @id @default(autoincrement())
+  name       String
+  email      String       @unique
+  password   String
+  role       String       // 'Pastor', 'Admin Team', 'Ward Leader'
+  ward       String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  reports    Report[]
+  attendance Attendance[]
+  points     Point[]
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @default(now())
+  memberId  Int
+  status    String   // 'Present', 'Absent', 'Excused'
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  member    User     @relation(fields: [memberId], references: [id])
+}
+
+model Report {
+  id        Int      @id @default(autoincrement())
+  leaderId  Int
+  content   String
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  leader    User     @relation(fields: [leaderId], references: [id])
+}
+
+model Point {
+  id        Int      @id @default(autoincrement())
+  leaderId  Int
+  score     Int
+  reason    String
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  leader    User     @relation(fields: [leaderId], references: [id])
+}
